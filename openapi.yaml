@@ -1,0 +1,1296 @@
+openapi: 3.0.3
+info:
+  title: API Finance App
+  description: API para la aplicación de finanzas personales y familiares
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Entorno local
+  - url: https://api.ejemplo.com
+    description: Servidor de producción
+
+tags:
+  - name: Auth
+    description: Autenticación y registro
+  - name: Families
+    description: Gestión de familias
+  - name: Accounts
+    description: Gestión de cuentas
+  - name: Categories
+    description: Gestión de categorías
+  - name: Transactions
+    description: Registro de transacciones
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Registrar usuario y crear familia inicial
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Usuario registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Validación fallida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '409':
+          description: El email ya está registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesión
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login exitoso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Validación fallida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '401':
+          description: Credenciales inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/families:
+    post:
+      tags: [Families]
+      summary: Crear familia
+      operationId: createFamily
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyRequest'
+      responses:
+        '201':
+          description: Familia creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyResponse'
+        '400':
+          description: Validación fallida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    get:
+      tags: [Families]
+      summary: Listar familias
+      operationId: listFamilies
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de familias
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyResponse'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/families/current:
+    get:
+      tags: [Families]
+      summary: Obtener la familia actual del usuario autenticado
+      operationId: getCurrentFamily
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Familia actual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyResponse'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/families/{id}:
+    get:
+      tags: [Families]
+      summary: Obtener familia por ID
+      operationId: getFamilyById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Familia encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyResponse'
+        '404':
+          description: Familia no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    put:
+      tags: [Families]
+      summary: Actualizar familia
+      operationId: updateFamily
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyRequest'
+      responses:
+        '200':
+          description: Familia actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyResponse'
+        '400':
+          description: Validación fallida o familia incorrecta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '404':
+          description: Familia no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/accounts:
+    post:
+      tags: [Accounts]
+      summary: Crear cuenta
+      operationId: createAccount
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountRequest'
+      responses:
+        '201':
+          description: Cuenta creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+        '400':
+          description: Validación fallida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    get:
+      tags: [Accounts]
+      summary: Listar cuentas de la familia
+      operationId: listAccounts
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de cuentas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AccountResponse'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/accounts/{id}:
+    get:
+      tags: [Accounts]
+      summary: Obtener cuenta por ID
+      operationId: getAccount
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Cuenta encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+        '404':
+          description: Cuenta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    put:
+      tags: [Accounts]
+      summary: Actualizar cuenta
+      operationId: updateAccount
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountRequest'
+      responses:
+        '200':
+          description: Cuenta actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+        '400':
+          description: Validación fallida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '404':
+          description: Cuenta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    delete:
+      tags: [Accounts]
+      summary: Eliminar cuenta
+      operationId: deleteAccount
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Cuenta eliminada
+        '404':
+          description: Cuenta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/accounts/{id}/members:
+    post:
+      tags: [Accounts]
+      summary: Agregar usuario a una cuenta
+      operationId: addAccountMember
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountUserIdRequest'
+      responses:
+        '201':
+          description: Miembro agregado
+        '400':
+          description: userId requerido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '404':
+          description: Cuenta o usuario no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    get:
+      tags: [Accounts]
+      summary: Listar miembros de una cuenta
+      operationId: listAccountMembers
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Información de miembros de la cuenta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountMembersInfo'
+        '404':
+          description: Cuenta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/accounts/{id}/members/{userId}:
+    delete:
+      tags: [Accounts]
+      summary: Remover usuario de una cuenta
+      operationId: removeAccountMember
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Miembro removido
+        '404':
+          description: Cuenta o usuario no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/categories:
+    post:
+      tags: [Categories]
+      summary: Crear categoría
+      operationId: createCategory
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+      responses:
+        '201':
+          description: Categoría creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '400':
+          description: Validación fallida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    get:
+      tags: [Categories]
+      summary: Listar categorías de la familia
+      operationId: listCategories
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: familyId
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Si no se envía, se toma del familyCode del JWT
+      responses:
+        '200':
+          description: Lista de categorías
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryResponse'
+
+  /api/categories/{id}:
+    get:
+      tags: [Categories]
+      summary: Obtener categoría por ID
+      operationId: getCategory
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Categoría encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '404':
+          description: Categoría no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    put:
+      tags: [Categories]
+      summary: Actualizar categoría
+      operationId: updateCategory
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+      responses:
+        '200':
+          description: Categoría actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '404':
+          description: Categoría no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    delete:
+      tags: [Categories]
+      summary: Eliminar categoría
+      operationId: deleteCategory
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Categoría eliminada
+        '404':
+          description: Categoría no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/transactions:
+    get:
+      tags: [Transactions]
+      summary: Listar transacciones de la familia
+      operationId: listTransactions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: startDate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: Fecha inicial del filtro (inclusive)
+        - name: endDate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: Fecha final del filtro (inclusive)
+      responses:
+        '200':
+          description: Lista de transacciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          description: Formato de fecha inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    post:
+      tags: [Transactions]
+      summary: Crear transacción
+      operationId: createTransaction
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '201':
+          description: Transacción creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          description: Validación fallida o negocio inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/transactions/{id}:
+    get:
+      tags: [Transactions]
+      summary: Obtener transacción por ID
+      operationId: getTransaction
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Transacción encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '404':
+          description: Transacción no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    put:
+      tags: [Transactions]
+      summary: Actualizar transacción
+      operationId: updateTransaction
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '200':
+          description: Transacción actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          description: Validación fallida o negocio inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '404':
+          description: Transacción no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '403':
+          description: Fuera de la ventana de edición
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    delete:
+      tags: [Transactions]
+      summary: Eliminar transacción
+      operationId: deleteTransaction
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Transacción eliminada
+        '404':
+          description: Transacción no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ApiException:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: '2026-05-01T12:30:00Z'
+        status:
+          type: integer
+          format: int32
+          example: 400
+        error:
+          type: string
+          example: Bad Request
+        message:
+          type: string
+          example: Validation failed
+        path:
+          type: string
+          example: /api/transactions
+        traceId:
+          type: string
+          example: 4b1af2bc-10e8-4eb4-9f6d-1c8d7b7c8d33
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiFieldError'
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+        - traceId
+
+    ApiFieldError:
+      type: object
+      properties:
+        field:
+          type: string
+          example: amount
+        message:
+          type: string
+          example: must be greater than or equal to 0.01
+      required:
+        - field
+        - message
+
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: juan@example.com
+        password:
+          type: string
+          format: password
+          example: Abc12345!
+        firstName:
+          type: string
+          example: Juan
+        lastName:
+          type: string
+          example: Pérez
+        familyName:
+          type: string
+          example: Familia Pérez
+        currencyCode:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          default: USD
+          example: USD
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+        - familyName
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: juan@example.com
+        password:
+          type: string
+          format: password
+          example: Abc12345!
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiJ9...
+        tokenType:
+          type: string
+          example: Bearer
+        expiresIn:
+          type: integer
+          format: int64
+          example: 86400
+        userId:
+          type: integer
+          format: int64
+          example: 1
+        email:
+          type: string
+          format: email
+          example: juan@example.com
+        firstName:
+          type: string
+          example: Juan
+        lastName:
+          type: string
+          example: Pérez
+        role:
+          $ref: '#/components/schemas/Role'
+      required:
+        - token
+        - tokenType
+        - expiresIn
+        - userId
+        - email
+        - firstName
+        - lastName
+        - role
+
+    FamilyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: Familia Pérez
+        description:
+          type: string
+          nullable: true
+          example: Familia principal
+        currencyCode:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          default: USD
+          example: USD
+      required:
+        - name
+
+    FamilyResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        code:
+          type: string
+          example: 2f84b5f8-e6e2-4c0f-9dc2-4ec7f4ad8f2a
+        name:
+          type: string
+          example: Familia Pérez
+        description:
+          type: string
+          nullable: true
+          example: Familia principal
+        currencyCode:
+          type: string
+          example: USD
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - code
+        - name
+        - currencyCode
+        - createdAt
+        - updatedAt
+
+    AccountRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 255
+          example: Cuenta Personal
+        description:
+          type: string
+          nullable: true
+          maxLength: 1000
+          example: Cuenta para gastos diarios
+        type:
+          $ref: '#/components/schemas/AccountType'
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: USD
+        balance:
+          type: number
+          format: decimal
+          minimum: 0
+          example: 0.0
+        accountNumber:
+          type: string
+          maxLength: 100
+          nullable: true
+          example: ACC-001
+        accountHolder:
+          type: string
+          maxLength: 100
+          nullable: true
+          example: Juan Pérez
+      required:
+        - name
+        - type
+        - currency
+
+    AccountResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        type:
+          $ref: '#/components/schemas/AccountType'
+        balance:
+          type: number
+          format: decimal
+        currency:
+          type: string
+        accountNumber:
+          type: string
+          nullable: true
+        accountHolder:
+          type: string
+          nullable: true
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - type
+        - balance
+        - currency
+        - active
+        - createdAt
+        - updatedAt
+
+    AccountUserIdRequest:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+          example: 2
+      required:
+        - userId
+
+    AccountMembersInfo:
+      type: object
+      properties:
+        accountId:
+          type: integer
+          format: int64
+          example: 1
+        status:
+          type: string
+          example: use GET /api/accounts/{id} to view account details
+      required:
+        - accountId
+        - status
+
+    CategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Comida
+        description:
+          type: string
+          nullable: true
+          example: Gastos de supermercado y restaurantes
+        color:
+          type: string
+          pattern: '^#[0-9a-fA-F]{6}$'
+          nullable: true
+          example: '#FF6B6B'
+        iconName:
+          type: string
+          maxLength: 50
+          nullable: true
+          example: utensils
+        categoryType:
+          $ref: '#/components/schemas/CategoryType'
+        sortOrder:
+          type: integer
+          format: int32
+          nullable: true
+          example: 1
+        familyId:
+          type: string
+          nullable: true
+          description: Campo legado; la API actual usa familyCode desde el JWT
+      required:
+        - name
+
+    CategoryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        color:
+          type: string
+          nullable: true
+        iconName:
+          type: string
+          nullable: true
+        categoryType:
+          $ref: '#/components/schemas/CategoryType'
+        systemDefault:
+          type: boolean
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+          format: int32
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - categoryType
+        - systemDefault
+        - active
+        - createdAt
+        - updatedAt
+
+    TransactionRequest:
+      type: object
+      properties:
+        accountId:
+          type: integer
+          format: int64
+          example: 1
+        categoryId:
+          type: integer
+          format: int64
+          example: 1
+        budgetId:
+          type: integer
+          format: int64
+          nullable: true
+          example: 1
+        description:
+          type: string
+          minLength: 3
+          example: Supermercado semanal
+        amount:
+          type: number
+          format: decimal
+          minimum: 0.01
+          example: 45.9
+        transactionType:
+          $ref: '#/components/schemas/TransactionType'
+        paymentMethod:
+          $ref: '#/components/schemas/PaymentMethod'
+        transactionDate:
+          type: string
+          format: date
+          example: '2026-05-01'
+        notes:
+          type: string
+          nullable: true
+          example: Compra en tienda local
+        receiptUrl:
+          type: string
+          nullable: true
+          example: https://example.com/receipt/123
+        cardLastFourDigits:
+          type: string
+          pattern: '^\d{4}$'
+          nullable: true
+          example: '1234'
+        tags:
+          type: string
+          nullable: true
+          example: supermercado,comida
+      required:
+        - accountId
+        - categoryId
+        - description
+        - amount
+        - transactionType
+        - paymentMethod
+        - transactionDate
+
+    TransactionResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        accountId:
+          type: integer
+          format: int64
+        categoryId:
+          type: integer
+          format: int64
+        budgetId:
+          type: integer
+          format: int64
+          nullable: true
+        description:
+          type: string
+        amount:
+          type: number
+          format: decimal
+        transactionType:
+          $ref: '#/components/schemas/TransactionType'
+        paymentMethod:
+          $ref: '#/components/schemas/PaymentMethod'
+        transactionDate:
+          type: string
+          format: date
+        notes:
+          type: string
+          nullable: true
+        receiptUrl:
+          type: string
+          nullable: true
+        tags:
+          type: string
+          nullable: true
+        cardLastFourDigits:
+          type: string
+          nullable: true
+        createdById:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - accountId
+        - categoryId
+        - description
+        - amount
+        - transactionType
+        - paymentMethod
+        - transactionDate
+        - createdById
+        - createdAt
+        - updatedAt
+
+    AccountType:
+      type: string
+      enum:
+        - PERSONAL
+        - FAMILY
+        - JOINT
+        - SAVINGS
+        - INVESTMENT
+
+    CategoryType:
+      type: string
+      enum:
+        - EXPENSE
+        - INCOME
+
+    TransactionType:
+      type: string
+      enum:
+        - INCOME
+        - EXPENSE
+
+    PaymentMethod:
+      type: string
+      enum:
+        - CASH
+        - CREDIT_CARD
+        - DEBIT_CARD
+        - BANK_TRANSFER
+        - CHECK
+        - DIGITAL_WALLET
+        - CRYPTOCURRENCY
+        - OTHER
+
+    Role:
+      type: string
+      enum:
+        - ADMIN
+        - MEMBER
