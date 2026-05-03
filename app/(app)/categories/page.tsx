@@ -24,6 +24,7 @@ import {
 	SearchIcon,
 	TagsIcon,
 } from "lucide-react"
+import CategoryFormClient from "@/components/finance/category-form-client"
 
 const categoryStats = [
 	{
@@ -157,81 +158,7 @@ export default function CategoriesPage() {
 			</section>
 
 			<section className="grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
-				<Card>
-					<CardHeader>
-						<CardTitle>Quick add category</CardTitle>
-						<CardDescription>
-							Create a reusable label before connecting the backend.
-						</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<form className="space-y-4">
-							<div className="space-y-2">
-								<label
-									htmlFor="category-name"
-									className="text-sm font-medium"
-								>
-									Name
-								</label>
-								<Input id="category-name" placeholder="Groceries" />
-							</div>
-
-							<div className="grid gap-4 sm:grid-cols-2">
-								<div className="space-y-2">
-									<label
-										htmlFor="category-type"
-										className="text-sm font-medium"
-									>
-										Type
-									</label>
-									<Input id="category-type" placeholder="Expense" />
-								</div>
-
-								<div className="space-y-2">
-									<label
-										htmlFor="category-color"
-										className="text-sm font-medium"
-									>
-										Color
-									</label>
-									<Input id="category-color" placeholder="#f97316" />
-								</div>
-							</div>
-
-							<div className="space-y-2">
-								<label
-									htmlFor="category-icon"
-									className="text-sm font-medium"
-								>
-									Icon
-								</label>
-								<Input id="category-icon" placeholder="Shopping bag" />
-							</div>
-
-							<div className="space-y-2">
-								<label
-									htmlFor="category-description"
-									className="text-sm font-medium"
-								>
-									Description
-								</label>
-								<Input
-									id="category-description"
-									placeholder="Used for everyday purchases"
-								/>
-							</div>
-
-							<div className="flex gap-2 pt-2">
-								<Button type="button" variant="outline" className="flex-1">
-									Reset
-								</Button>
-								<Button type="button" className="flex-1">
-									Save category
-								</Button>
-							</div>
-						</form>
-					</CardContent>
-				</Card>
+				<CategoryFormClient />
 
 				<Card>
 					<CardHeader>
