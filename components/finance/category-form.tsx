@@ -31,18 +31,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-
-const categoryTypes = ["Income", "Expense", "Transfer"] as const
-
-type CategoryType = (typeof categoryTypes)[number]
-
-export type CategoryFormValues = {
-  name: string
-  type: CategoryType
-  color: string
-  icon: string
-  description: string
-}
+import {
+  CATEGORY_TYPES,
+  type CategoryFormValues,
+  type CategoryGroupOption,
+} from "@/lib/types/finance"
 
 const defaultValues: CategoryFormValues = {
   name: "",
@@ -54,7 +47,7 @@ const defaultValues: CategoryFormValues = {
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "Category name is required."),
-  type: z.enum(categoryTypes, {
+  type: z.enum(CATEGORY_TYPES, {
     error: "Category type is required.",
   }),
   color: z
@@ -63,6 +56,7 @@ const formSchema = z.object({
     .regex(/^$|^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/, "Use a valid hex color like #f97316."),
   icon: z.string().trim(),
   description: z.string().trim(),
+  groupId: z.number().optional(),
 })
 
 type FormValues = z.infer<typeof formSchema>
@@ -75,6 +69,7 @@ export function CategoryForm({
   cancelLabel = "Reset",
   initialValues,
   loading = false,
+  groups,
   onSubmit,
   onCancel,
   ...props
@@ -85,6 +80,7 @@ export function CategoryForm({
   cancelLabel?: string
   initialValues?: Partial<CategoryFormValues>
   loading?: boolean
+  groups?: CategoryGroupOption[]
   onSubmit: (values: CategoryFormValues) => void | Promise<void>
   onCancel?: () => void
 }) {
@@ -167,7 +163,7 @@ export function CategoryForm({
                         <SelectValue placeholder="Select type" />
                       </SelectTrigger>
                       <SelectContent position="item-aligned">
-                        {categoryTypes.map((type) => (
+                        {CATEGORY_TYPES.map((type) => (
                           <SelectItem key={type} value={type}>
                             {type}
                           </SelectItem>
@@ -178,6 +174,35 @@ export function CategoryForm({
                 )}
               />
 
+              <Controller
+                name="groupId"
+                control={form.control}
+                render={({ field }) => (
+                  <Field>
+                    <FieldLabel htmlFor="category-group">Group</FieldLabel>
+                    <FieldDescription>Optionally assign this category to a group.</FieldDescription>
+                    <Select
+                      value={field.value ? String(field.value) : ""}
+                      onValueChange={(value) =>
+                        field.onChange(value === "none" ? undefined : Number(value))
+                      }
+                      name={field.name}
+                    >
+                      <SelectTrigger id="category-group" className="min-w-[120px]">
+                        <SelectValue placeholder="No group" />
+                      </SelectTrigger>
+                      <SelectContent position="item-aligned">
+                        <SelectItem value="none">No group</SelectItem>
+                        {groups?.map((group) => (
+                          <SelectItem key={group.id} value={String(group.id)}>
+                            {group.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
+              />
               <div className="grid gap-4 sm:grid-cols-2">
                 <Controller
                   name="color"

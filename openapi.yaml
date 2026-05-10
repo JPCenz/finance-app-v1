@@ -456,6 +456,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiException'
 
+
+
   /api/categories:
     post:
       tags: [Categories]
@@ -589,7 +591,211 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiException'
+  /api/categories/grouped:
+    get:
+      tags: [Categories]
+      summary: Listar categorías agrupadas por grupo
+      operationId: listCategoriesGrouped
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Categorías agrupadas por grupo
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryGroupWithCategoriesResponse'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
 
+  /api/category-groups:
+    post:
+      tags: [ CategoryGroups ]
+      summary: Crear grupo de categorías
+      operationId: createCategoryGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryGroupRequest'
+      responses:
+        '201':
+          description: Grupo creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryGroupResponse'
+        '400':
+          description: Validación fallida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    get:
+      tags: [ CategoryGroups ]
+      summary: Listar grupos de categorías de la familia
+      operationId: listCategoryGroups
+      responses:
+        '200':
+          description: Lista de grupos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryGroupResponse'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/category-groups/active:
+    get:
+      tags: [ CategoryGroups ]
+      summary: Listar solo grupos activos
+      operationId: listActiveCategoryGroups
+      responses:
+        '200':
+          description: Lista de grupos activos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryGroupResponse'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/category-groups/{id}:
+    get:
+      tags: [ CategoryGroups ]
+      summary: Obtener grupo por ID
+      operationId: getCategoryGroupById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Grupo encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryGroupResponse'
+        '404':
+          description: Grupo no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    put:
+      tags: [ CategoryGroups ]
+      summary: Actualizar grupo de categorías
+      operationId: updateCategoryGroup
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryGroupRequest'
+      responses:
+        '200':
+          description: Grupo actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryGroupResponse'
+        '400':
+          description: Validación fallida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+        '404':
+          description: Grupo no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+    delete:
+      tags: [ CategoryGroups ]
+      summary: Eliminar grupo de categorías
+      operationId: deleteCategoryGroup
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Grupo eliminado
+        '404':
+          description: Grupo no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
+
+  /api/category-groups/{id}/toggle-active:
+    patch:
+      tags: [ CategoryGroups ]
+      summary: Activar o desactivar grupo
+      operationId: toggleCategoryGroupActive
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: active
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        '204':
+          description: Estado actualizado
+        '404':
+          description: Grupo no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiException'
   /api/transactions:
     get:
       tags: [Transactions]
@@ -1064,11 +1270,11 @@ components:
           type: string
           minLength: 1
           maxLength: 100
-          example: Comida
+          example: 'Mantenimiento hogar: Reparaciones'
         description:
           type: string
           nullable: true
-          example: Gastos de supermercado y restaurantes
+          example: Reparaciones del hogar
         color:
           type: string
           pattern: '^#[0-9a-fA-F]{6}$'
@@ -1078,7 +1284,7 @@ components:
           type: string
           maxLength: 50
           nullable: true
-          example: utensils
+          example: home-repair
         categoryType:
           $ref: '#/components/schemas/CategoryType'
         sortOrder:
@@ -1090,6 +1296,12 @@ components:
           type: string
           nullable: true
           description: Campo legado; la API actual usa familyCode desde el JWT
+        groupId:
+          type: integer
+          format: int64
+          nullable: true
+          example: 1
+          description: ID del grupo de categorías, por ejemplo Vivienda
       required:
         - name
 
@@ -1120,6 +1332,15 @@ components:
           type: integer
           format: int32
           nullable: true
+        groupId:
+          type: integer
+          format: int64
+          nullable: true
+          example: 1
+        groupName:
+          type: string
+          nullable: true
+          example: Vivienda
         createdAt:
           type: string
           format: date-time
@@ -1135,6 +1356,98 @@ components:
         - createdAt
         - updatedAt
 
+    CategoryGroupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Vivienda
+        description:
+          type: string
+          nullable: true
+          example: Gastos relacionados con el hogar
+        color:
+          type: string
+          pattern: '^#[0-9a-fA-F]{6}$'
+          nullable: true
+          example: '#FF6B6B'
+        iconName:
+          type: string
+          maxLength: 50
+          nullable: true
+          example: home
+        sortOrder:
+          type: integer
+          format: int32
+          nullable: true
+          example: 1
+      required:
+        - name
+
+    CategoryGroupResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        color:
+          type: string
+          nullable: true
+        iconName:
+          type: string
+          nullable: true
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+          format: int32
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - active
+        - createdAt
+        - updatedAt
+
+    CategoryGroupWithCategoriesResponse:
+      type: object
+      properties:
+        groupId:
+          type: integer
+          format: int64
+          example: 1
+        groupName:
+          type: string
+          example: Vivienda
+        groupColor:
+          type: string
+          nullable: true
+          example: '#FF6B6B'
+        groupIconName:
+          type: string
+          nullable: true
+          example: home
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryResponse'
+      required:
+        - groupId
+        - groupName
+        - categories
     TransactionRequest:
       type: object
       properties:

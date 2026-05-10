@@ -2,9 +2,14 @@
 
 import * as React from "react"
 import { toast } from "sonner"
-import { CategoryForm, CategoryFormValues } from "./category-form"
+import { CategoryForm } from "./category-form"
+import type { CategoryFormValues, CategoryGroupOption } from "@/lib/types/finance"
 
-export default function CategoryFormClient() {
+type CategoryFormClientProps = {
+  groups: CategoryGroupOption[]
+}
+
+export default function CategoryFormClient({ groups }: CategoryFormClientProps) {
   const [loading, setLoading] = React.useState(false)
 
   async function handleSubmit(values: CategoryFormValues) {
@@ -27,6 +32,8 @@ export default function CategoryFormClient() {
       onSubmit={handleSubmit}
       onCancel={() => console.log("category form cancelled")}
       loading={loading}
+      groups={groups}
+
     />
   )
 }

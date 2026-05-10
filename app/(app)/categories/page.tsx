@@ -7,15 +7,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@/components/ui/table"
 import {
 	CirclePlusIcon,
 	FolderKanbanIcon,
@@ -25,6 +16,9 @@ import {
 	TagsIcon,
 } from "lucide-react"
 import CategoryFormClient from "@/components/finance/category-form-client"
+import CategoriesManager from "@/components/finance/categories-manager"
+import { CategoryGroupsSection } from "@/components/finance/category-groups-section"
+import type { Category, CategoryGroup, CategoryGroupOption } from "@/lib/types/finance"
 
 const categoryStats = [
 	{
@@ -53,55 +47,115 @@ const categoryStats = [
 	},
 ]
 
-const categories = [
+const initialCategories: Category[] = [
 	{
+		id: 1,
 		name: "Salary",
 		type: "Income",
 		color: "#22c55e",
 		icon: "Piggy bank",
 		transactions: 18,
-		monthly: "$4,200.00",
 		status: "Active",
 	},
 	{
+		id: 2,
 		name: "Groceries",
 		type: "Expense",
 		color: "#f97316",
 		icon: "Shopping bag",
 		transactions: 42,
-		monthly: "$680.00",
 		status: "Active",
 	},
 	{
+		id: 3,
 		name: "Transport",
 		type: "Expense",
 		color: "#3b82f6",
 		icon: "Car",
 		transactions: 16,
-		monthly: "$210.00",
 		status: "Active",
 	},
 	{
+		id: 4,
 		name: "Investments",
 		type: "Income",
 		color: "#8b5cf6",
 		icon: "Chart up",
 		transactions: 9,
-		monthly: "$1,100.00",
 		status: "Active",
 	},
 	{
+		id: 5,
 		name: "Subscriptions",
 		type: "Expense",
 		color: "#ef4444",
 		icon: "Credit card",
 		transactions: 7,
-		monthly: "$96.00",
 		status: "Review",
 	},
 ]
 
-export default function CategoriesPage() {
+const initialGroups: CategoryGroup[] = [
+	{
+		id: 1,	
+		name: "Housing",
+		description: "Rent, mortgage, repairs and utilities",
+		color: "#3b82f6",
+		iconName: "Home",
+		active: true,
+		sortOrder: 1,	
+	},
+	{
+		id: 2,	
+		name: "Food & Dining",
+		description: "Groceries, restaurants and coffee shops",
+		color: "#f97316",
+		iconName: "Coffee",
+		active: true,
+		sortOrder: 2,	
+	},
+]
+
+
+async function getGroups(): Promise<CategoryGroup[]> {
+	const res = await fetch("http://localhost:8080/api/category-groups", {
+    cache: "no-store",
+  })
+
+  if (!res.ok) {
+	console.error("Failed to fetch groups:", res.status, res.statusText)
+		//throw new Error("Failed to load groups")
+		//temporal mock
+		return initialGroups;
+  }
+
+	const payload = await res.json()
+
+	if (Array.isArray(payload)) {
+		return payload
+	}
+
+	if (Array.isArray(payload?.data)) {
+		return payload.data
+	}
+
+	if (Array.isArray(payload?.items)) {
+		return payload.items
+	}
+
+	if (Array.isArray(payload?.content)) {
+		return payload.content
+	}
+
+	return []
+}
+
+export default async function CategoriesPage() {
+	const groups = await getGroups()
+	const activeGroups: CategoryGroupOption[] = groups
+		.filter((group) => group.active)
+		.map((group) => ({ id: group.id, name: group.name }))
+
 	return (
 		<div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
 			<section className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -158,100 +212,12 @@ export default function CategoriesPage() {
 			</section>
 
 			<section className="grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
-				<CategoryFormClient />
+				<CategoryFormClient groups={activeGroups} />
+				<CategoriesManager initialCategories={initialCategories} groups={groups} />
+			</section>
 
-				<Card>
-					<CardHeader>
-						<CardTitle>Categories overview</CardTitle>
-						<CardDescription>
-							Track usage, status, and monthly activity in one place.
-						</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-							<div className="relative w-full sm:max-w-sm">
-								<SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-								<Input className="pl-9" placeholder="Search categories" />
-							</div>
-							<div className="flex items-center gap-2 text-sm text-muted-foreground">
-								<span>Sorted by</span>
-								<Badge variant="outline">Most used</Badge>
-							</div>
-						</div>
-
-						<div className="overflow-hidden rounded-lg border">
-							<Table>
-								<TableHeader>
-									<TableRow>
-										<TableHead>Name</TableHead>
-										<TableHead>Type</TableHead>
-										<TableHead>Color</TableHead>
-										<TableHead>Icon</TableHead>
-										<TableHead>Transactions</TableHead>
-										<TableHead>Monthly total</TableHead>
-										<TableHead>Status</TableHead>
-										<TableHead className="text-right">Actions</TableHead>
-									</TableRow>
-								</TableHeader>
-								<TableBody>
-									{categories.map((category) => (
-										<TableRow key={category.name}>
-											<TableCell className="font-medium">
-												{category.name}
-											</TableCell>
-											<TableCell>
-												<Badge
-													variant={
-														category.type === "Income"
-															? "secondary"
-															: "outline"
-													}
-												>
-													{category.type}
-												</Badge>
-											</TableCell>
-											<TableCell>
-												<div className="flex items-center gap-2">
-													<span
-														className="size-3 rounded-full ring-2 ring-border"
-														style={{ backgroundColor: category.color }}
-													/>
-													<span className="text-sm text-muted-foreground">
-														{category.color}
-													</span>
-												</div>
-											</TableCell>
-											<TableCell>{category.icon}</TableCell>
-											<TableCell>{category.transactions}</TableCell>
-											<TableCell>{category.monthly}</TableCell>
-											<TableCell>
-												<Badge
-													variant={
-														category.status === "Active"
-															? "default"
-															: "destructive"
-													}
-												>
-													{category.status}
-												</Badge>
-											</TableCell>
-											<TableCell className="text-right">
-												<div className="flex justify-end gap-2">
-													<Button variant="ghost" size="sm">
-														Edit
-													</Button>
-													<Button variant="ghost" size="sm">
-														View
-													</Button>
-												</div>
-											</TableCell>
-										</TableRow>
-									))}
-								</TableBody>
-							</Table>
-						</div>
-					</CardContent>
-				</Card>
+			<section>
+			<CategoryGroupsSection initialGroups={groups} />
 			</section>
 		</div>
 	)
