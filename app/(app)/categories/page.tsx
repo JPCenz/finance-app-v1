@@ -15,9 +15,9 @@ import {
 	SearchIcon,
 	TagsIcon,
 } from "lucide-react"
-import CategoryFormClient from "@/components/finance/category-form-client"
-import CategoriesManager from "@/components/finance/categories-manager"
-import { CategoryGroupsSection } from "@/components/finance/category-groups-section"
+import CategoryFormClient from "@/features/categories/components/category-form-client"
+import CategoriesManager from "@/features/categories/components/categories-manager"
+import { CategoryGroupsSection } from "@/features/categories/components/category-groups-section"
 import type { Category, CategoryGroup, CategoryGroupOption } from "@/lib/types/finance"
 
 const categoryStats = [
