@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import Link from "next/link"
 import {
   CirclePlusIcon,
   CreditCardIcon,
@@ -167,9 +168,11 @@ export default async function AccountsPage() {
             <SearchIcon className="mr-2 size-4" />
             Search accounts
           </Button>
-          <Button>
-            <CirclePlusIcon className="mr-2 size-4" />
-            New account
+          <Button asChild>
+            <Link href="/accounts/new">
+              <CirclePlusIcon className="mr-2 size-4" />
+              New account
+            </Link>
           </Button>
         </div>
       </section>
