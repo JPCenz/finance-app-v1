@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +19,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { MoreHorizontalIcon, FolderIcon, ShareIcon, Trash2Icon } from "lucide-react"
+import { getSidebarItemActive } from "@/components/sidebar-nav"
 
 export function NavDocuments({
   items,
@@ -25,8 +28,10 @@ export function NavDocuments({
     name: string
     url: string
     icon: React.ReactNode
+    isActive?: boolean
   }[]
 }) {
+  const pathname = usePathname()
   const { isMobile } = useSidebar()
 
   return (
@@ -35,11 +40,14 @@ export function NavDocuments({
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.name}>
-            <SidebarMenuButton asChild>
-              <a href={item.url}>
+            <SidebarMenuButton
+              asChild
+              isActive={getSidebarItemActive(pathname, item.url, item.isActive)}
+            >
+              <Link href={item.url}>
                 {item.icon}
                 <span>{item.name}</span>
-              </a>
+              </Link>
             </SidebarMenuButton>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
