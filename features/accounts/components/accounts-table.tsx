@@ -4,6 +4,7 @@ import * as React from "react"
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import Link from "next/link"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,7 +62,11 @@ export default function AccountsTable({ accounts, onEdit, onDelete }: AccountsTa
           <TableBody>
             {filtered.map((account) => (
               <TableRow key={account.id}>
-                <TableCell className="font-medium">{account.name}</TableCell>
+                <TableCell>
+                  <Link href={`/accounts/${account.id}`} className="font-medium hover:underline">
+                    {account.name}
+                  </Link>
+                </TableCell>
                 <TableCell>{account.type}</TableCell>
                 <TableCell>{account.currency}</TableCell>
                 <TableCell className="text-right">

@@ -118,34 +118,35 @@ const initialGroups: CategoryGroup[] = [
 
 
 async function getGroups(): Promise<CategoryGroup[]> {
-	const res = await fetch("http://localhost:8080/api/category-groups", {
-    cache: "no-store",
-  })
+// 	const res = await fetch("http://localhost:8080/api/category-groups", {
+//     cache: "no-store",
+//   })
 
-  if (!res.ok) {
-	console.error("Failed to fetch groups:", res.status, res.statusText)
-		//throw new Error("Failed to load groups")
-		//temporal mock
+//   if (!res.ok) {
+// 	console.error("Failed to fetch groups:", res.status, res.statusText)
+// 		//throw new Error("Failed to load groups")
+// 		//temporal mock
+// 		return initialGroups;
+//   }
+
 		return initialGroups;
-  }
+	// const payload = await res.json()
 
-	const payload = await res.json()
+	// if (Array.isArray(payload)) {
+	// 	return payload
+	// }
 
-	if (Array.isArray(payload)) {
-		return payload
-	}
+	// if (Array.isArray(payload?.data)) {
+	// 	return payload.data
+	// }
 
-	if (Array.isArray(payload?.data)) {
-		return payload.data
-	}
+	// if (Array.isArray(payload?.items)) {
+	// 	return payload.items
+	// }
 
-	if (Array.isArray(payload?.items)) {
-		return payload.items
-	}
-
-	if (Array.isArray(payload?.content)) {
-		return payload.content
-	}
+	// if (Array.isArray(payload?.content)) {
+	// 	return payload.content
+	//}
 
 	return []
 }

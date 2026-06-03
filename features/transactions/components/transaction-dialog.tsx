@@ -1,9 +1,10 @@
 "use client"
 
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { type Transaction, type TransactionFormValues } from "@/features/transactions/types"
 import { TransactionCreateForm } from "./transaction-create-form"
 import { TransactionEditForm } from "./transaction-edit-form"
+import { Button } from "@/components/ui/button"
 
 type TransactionDialogProps = {
   open: boolean
@@ -38,14 +39,12 @@ export function TransactionDialog({
             transaction={editingTransaction}
             loading={loading}
             onSubmit={onSubmit}
-            onCancel={() => onOpenChange(false)}
           />
         ) : (
           <TransactionCreateForm
             accountId={accountId}
             loading={loading}
             onSubmit={onSubmit}
-            onCancel={() => onOpenChange(false)}
           />
         )}
       </DrawerContent>

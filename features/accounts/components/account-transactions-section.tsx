@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -57,6 +58,7 @@ export function AccountTransactionsSection({
   rangeOptions,
   isMocked = false,
 }: AccountTransactionsSectionProps) {
+  const router = useRouter()
   const [open, setOpen] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
   const [editingTransaction, setEditingTransaction] = React.useState<Transaction | null>(null)
@@ -74,6 +76,31 @@ export function AccountTransactionsSection({
   function openEditDialog(transaction: Transaction) {
     setEditingTransaction(transaction)
     setOpen(true)
+  }
+
+  function handleFilterSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const formData = new FormData(event.currentTarget)
+    const accountIdValue = formData.get("accountId")
+    const startDateValue = formData.get("startDate")
+    const endDateValue = formData.get("endDate")
+
+    const searchParams = new URLSearchParams()
+
+    if (typeof accountIdValue === "string" && accountIdValue) {
+      searchParams.set("accountId", accountIdValue)
+    }
+
+    if (typeof startDateValue === "string" && startDateValue) {
+      searchParams.set("startDate", startDateValue)
+    }
+
+    if (typeof endDateValue === "string" && endDateValue) {
+      searchParams.set("endDate", endDateValue)
+    }
+
+    router.replace(`/accounts/${accountId}?${searchParams.toString()}`, { scroll: false })
   }
 
   async function handleSubmit(values: TransactionFormValues) {
@@ -142,7 +169,7 @@ export function AccountTransactionsSection({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <form className="grid gap-4 rounded-lg border p-4 md:grid-cols-[1fr_1fr_auto]" method="get">
+        <form className="grid gap-4 rounded-lg border p-4 md:grid-cols-[1fr_1fr_auto]" onSubmit={handleFilterSubmit}>
           <input type="hidden" name="accountId" value={accountId} />
           <div className="space-y-2">
             <label className="text-sm font-medium" htmlFor="startDate">
@@ -168,15 +195,18 @@ export function AccountTransactionsSection({
           {rangeOptions.map((option) => (
             <Button
               key={option.key}
-              asChild
+              type="button"
               size="sm"
               variant={option.key === currentRangeKey ? "default" : "outline"}
+              onClick={() => {
+                const searchParams = new URLSearchParams()
+                searchParams.set("startDate", option.startDate)
+                searchParams.set("endDate", option.endDate)
+
+                router.replace(`/accounts/${accountId}?${searchParams.toString()}`, { scroll: false })
+              }}
             >
-              <Link
-                href={`/accounts/${accountId}?startDate=${option.startDate}&endDate=${option.endDate}`}
-              >
-                {option.label}
-              </Link>
+              {option.label}
             </Button>
           ))}
         </div>

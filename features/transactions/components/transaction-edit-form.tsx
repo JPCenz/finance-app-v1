@@ -5,7 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, Controller } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { DrawerClose, DrawerFooter } from "@/components/ui/drawer"
 import { type Transaction, type TransactionFormValues } from "@/features/transactions/types"
 import { transactionFormSchema, type TransactionFormSchemaValues } from "./transaction-form-schema"
 import { Field, FieldContent, FieldError, FieldLabel } from "@/components/ui/field"
@@ -17,14 +18,12 @@ type TransactionEditFormProps = {
   transaction: Transaction
   loading?: boolean
   onSubmit: (values: TransactionFormValues) => void | Promise<void>
-  onCancel?: () => void
 }
 
 export function TransactionEditForm({
   transaction,
   loading = false,
   onSubmit,
-  onCancel,
 }: TransactionEditFormProps) {
   const form = useForm<TransactionFormSchemaValues>({
     resolver: zodResolver(transactionFormSchema),
@@ -68,15 +67,16 @@ export function TransactionEditForm({
   }
 
   return (
-    <div>
-      <Card className="border-0 shadow-none">
-        <CardHeader>
-          <CardTitle>Edit transaction</CardTitle>
-          <CardDescription>Update the selected transaction and save the changes.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form id="transaction-edit-form" onSubmit={form.handleSubmit(handleSubmit)}>
-            <input type="hidden" defaultValue={transaction.accountId} {...form.register("accountId", { valueAsNumber: true })} />
+    <div className="flex min-h-0 flex-col">
+      <div className="no-scrollbar flex-1 min-h-0 overflow-y-auto">
+        <Card className="border-0 shadow-none">
+          <CardHeader>
+            <CardTitle>Edit transaction</CardTitle>
+            <CardDescription>Update the selected transaction and save the changes.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form id="transaction-edit-form" onSubmit={form.handleSubmit(handleSubmit)}>
+              <input type="hidden" defaultValue={transaction.accountId} {...form.register("accountId", { valueAsNumber: true })} />
 
             <div className="grid grid-cols-2 gap-4">
               <Field>
@@ -209,17 +209,20 @@ export function TransactionEditForm({
                 </FieldContent>
               </Field>
             </div>
-          </form>
-        </CardContent>
-        <CardFooter className="justify-between">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={loading}>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+      <DrawerFooter className="shrink-0 justify-between border-t bg-popover">
+        <DrawerClose asChild>
+          <Button type="button" variant="outline" disabled={loading}>
             Cancel
           </Button>
-          <Button form="transaction-edit-form" type="submit" disabled={loading}>
-            {loading ? "Saving..." : "Save changes"}
-          </Button>
-        </CardFooter>
-      </Card>
+        </DrawerClose>
+        <Button form="transaction-edit-form" type="submit" disabled={loading}>
+          {loading ? "Saving..." : "Save changes"}
+        </Button>
+      </DrawerFooter>
     </div>
   )
 }

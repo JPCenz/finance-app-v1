@@ -19,9 +19,9 @@ import {
   WalletIcon,
 } from "lucide-react"
 import type { Account } from "@/features/accounts"
+import type { Transaction } from "@/features/transactions"
 import {
   AccountTransactionsSection,
-  type AccountTransaction,
   type TransactionRangeOption,
 } from "@/features/accounts/components/account-transactions-section"
 
@@ -57,7 +57,7 @@ const mockAccount1: Account = {
   updatedAt: "2026-05-01T10:00:00Z",
 }
 
-const mockTransactionsForAccount1: AccountTransaction[] = [
+const mockTransactionsForAccount1: Transaction[] = [
   {
     id: 1001,
     accountId: 1,
@@ -68,6 +68,9 @@ const mockTransactionsForAccount1: AccountTransaction[] = [
     paymentMethod: "DEBIT_CARD",
     transactionDate: "2026-05-04",
     notes: "Weekly groceries",
+    receiptUrl: "",
+    cardLastFourDigits: "1234",
+    tags: "groceries,home",
   },
   {
     id: 1002,
@@ -78,7 +81,10 @@ const mockTransactionsForAccount1: AccountTransaction[] = [
     transactionType: "INCOME",
     paymentMethod: "BANK_TRANSFER",
     transactionDate: "2026-05-01",
-    notes: null,
+    notes: "Monthly payroll",
+    receiptUrl: "",
+    cardLastFourDigits: "",
+    tags: "salary,income",
   },
   {
     id: 1003,
@@ -89,7 +95,10 @@ const mockTransactionsForAccount1: AccountTransaction[] = [
     transactionType: "EXPENSE",
     paymentMethod: "CREDIT_CARD",
     transactionDate: "2026-05-08",
-    notes: null,
+    notes: "Monthly service payment",
+    receiptUrl: "",
+    cardLastFourDigits: "5678",
+    tags: "services,home",
   },
 ]
 
@@ -113,7 +122,7 @@ async function getAccount(id: number): Promise<Account | null> {
   }
 }
 
-async function getTransactions(startDate: string, endDate: string): Promise<AccountTransaction[]> {
+async function getTransactions(startDate: string, endDate: string): Promise<Transaction[]> {
   try {
     const res = await fetch(`${API_URL}/api/transactions?startDate=${startDate}&endDate=${endDate}`, {
       cache: "no-store",

@@ -5,10 +5,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldContent, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { DrawerClose, DrawerFooter } from "@/components/ui/drawer"
 import { Controller } from "react-hook-form"
 import { type TransactionFormValues } from "@/features/transactions/types"
 import { transactionFormSchema, type TransactionFormSchemaValues } from "./transaction-form-schema"
@@ -36,14 +37,12 @@ type TransactionCreateFormProps = {
   accountId: number
   loading?: boolean
   onSubmit: (values: TransactionFormValues) => void | Promise<void>
-  onCancel?: () => void
 }
 
 export function TransactionCreateForm({
   accountId,
   loading = false,
   onSubmit,
-  onCancel,
 }: TransactionCreateFormProps) {
   const form = useForm<TransactionFormSchemaValues>({
     resolver: zodResolver(transactionFormSchema),
@@ -69,39 +68,40 @@ export function TransactionCreateForm({
   }
 
   return (
-    <div>
-      <Card className="border-0 shadow-none">
-        <CardHeader>
-          <CardTitle>New transaction</CardTitle>
-          <CardDescription>Create a new transaction for the selected account.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form id="transaction-create-form" onSubmit={form.handleSubmit(handleSubmit)}>
-            <input type="hidden" defaultValue={accountId} {...form.register("accountId", { valueAsNumber: true })} />
+    <div className="flex min-h-0 flex-col">
+      <div className="no-scrollbar flex-1 min-h-0 overflow-y-auto">
+        <Card className="border-0 shadow-none">
+          <CardHeader>
+            <CardTitle>New transaction</CardTitle>
+            <CardDescription>Create a new transaction for the selected account.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form id="transaction-create-form" onSubmit={form.handleSubmit(handleSubmit)}>
+              <input type="hidden" defaultValue={accountId} {...form.register("accountId", { valueAsNumber: true })} />
 
-            <div className="grid grid-cols-2 gap-4">
-              <Field>
-                <FieldLabel htmlFor="transaction-category-id">Category ID</FieldLabel>
-                <FieldContent>
-                  <Input id="transaction-category-id" type="number" min="1" placeholder="1" {...form.register("categoryId", { valueAsNumber: true })} />
-                  <FieldError>{form.formState.errors.categoryId?.message}</FieldError>
-                </FieldContent>
-              </Field>
+              <div className="grid grid-cols-2 gap-4">
+                <Field>
+                  <FieldLabel htmlFor="transaction-category-id">Category ID</FieldLabel>
+                  <FieldContent>
+                    <Input id="transaction-category-id" type="number" min="1" placeholder="1" {...form.register("categoryId", { valueAsNumber: true })} />
+                    <FieldError>{form.formState.errors.categoryId?.message}</FieldError>
+                  </FieldContent>
+                </Field>
 
-              <Field>
-                <FieldLabel htmlFor="transaction-date">Date</FieldLabel>
-                <FieldContent>
-                  <Controller
-                    control={form.control}
-                    name="transactionDate"
-                    render={({ field }) => (
-                      <Input id="transaction-date" type="date" {...field} />
-                    )}
-                  />
-                  <FieldError>{form.formState.errors.transactionDate?.message}</FieldError>
-                </FieldContent>
-              </Field>
-            </div>
+                <Field>
+                  <FieldLabel htmlFor="transaction-date">Date</FieldLabel>
+                  <FieldContent>
+                    <Controller
+                      control={form.control}
+                      name="transactionDate"
+                      render={({ field }) => (
+                        <Input id="transaction-date" type="date" {...field} />
+                      )}
+                    />
+                    <FieldError>{form.formState.errors.transactionDate?.message}</FieldError>
+                  </FieldContent>
+                </Field>
+              </div>
 
             <Field>
               <FieldLabel htmlFor="transaction-description">Description</FieldLabel>
@@ -210,17 +210,20 @@ export function TransactionCreateForm({
                 </FieldContent>
               </Field>
             </div>
-          </form>
-        </CardContent>
-        <CardFooter className="justify-between">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={loading}>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+      <DrawerFooter className="shrink-0 justify-between border-t bg-popover">
+        <DrawerClose asChild>
+          <Button type="button" variant="outline" disabled={loading}>
             Cancel
           </Button>
-          <Button form="transaction-create-form" type="submit" disabled={loading}>
-            {loading ? "Creating..." : "Create transaction"}
-          </Button>
-        </CardFooter>
-      </Card>
+        </DrawerClose>
+        <Button form="transaction-create-form" type="submit" disabled={loading}>
+          {loading ? "Creating..." : "Create transaction"}
+        </Button>
+      </DrawerFooter>
     </div>
   )
 }
